@@ -1,0 +1,233 @@
+/* Penpot IDE18–22: explorer, workbench, inspector and local output dock. */
+.ide-root {
+  container: ide / inline-size;
+  --picked: color-mix(in srgb, var(--primary) 21%, var(--panel));
+  --sheet: color-mix(in srgb, var(--panel) 14%, var(--bg));
+  --stroke: color-mix(in srgb, var(--line) 72%, var(--muted));
+  height:100%; color:var(--text); font-size:13px;
+}
+.ide-root :is(h2,h3,h4,p,dl,dd) {margin:0}
+.ide-root h3 {font-size:16px; line-height:1.45}
+.ide-root h4 {font-size:14px}
+.ide-root p {line-height:1.65}
+.ide-root small,.ide-caption {font-size:11px; font-weight:500; color:var(--muted)}
+.ide-root button:not(.btn) {color:inherit; text-align:left}
+.ide-root button,.ide-root a {transition:background .15s}
+.ide-root .btn {min-height:32px; padding:6px 14px; font-size:12px; background:var(--raised); white-space:nowrap}
+.ide-root .btn.primary {background:var(--primary)}
+.ide-root .btn:hover:not(:disabled) {filter:brightness(1.12)}
+.ide-root .btn:disabled {opacity:.62; cursor:default}
+.ide-root .ide-blue,.ide-home:hover,.ide-version .ide-home {color:var(--blue)}
+.ide-root .ide-good {color:var(--green)}
+.ide-root .ide-wait {color:var(--amber)}
+.ide-root .ide-bad {color:var(--red)}
+.ide-root .active:not(.ide-node) {background:var(--picked); color:var(--blue)}
+.ide-box {border:1px solid var(--line); border-radius:6px; background:var(--sheet); min-width:0; min-height:0; overflow:auto}
+.ide-layout {
+  display:grid; height:100%; min-height:674px; padding:14px;
+  grid-template-columns:clamp(162px,12vw,190px) minmax(0,1fr) clamp(238px,19vw,282px);
+  grid-template-rows:58px 44px minmax(0,1fr) clamp(140px,20vh,204px);
+  grid-template-areas:"tree bar bar" "tree nav side" "tree editor side" "tree dock side";
+  gap:11px 14px; position:relative;
+}
+.ide-explorer {grid-area:tree; background:var(--panel); display:flex; flex-direction:column; padding:14px 11px; gap:12px}
+.ide-caption {letter-spacing:.05em; font-weight:700; display:flex; justify-content:space-between}
+.ide-close {display:none}
+.ide-explorer .ide-caption:not(:first-child),.ide-local {padding-top:16px; border-top:1px solid var(--line)}
+.ide-explorer .ide-home,.ide-bar h3 {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:700; flex-shrink:0}
+.ide-explorer details {font-size:12px}
+.ide-explorer summary {margin-bottom:3px; padding:6px 2px; font-weight:600; cursor:pointer}
+.ide-explorer .ide-item {display:block; width:100%; padding:7px 3px 7px 10px; color:var(--muted); border-radius:4px}
+.ide-local {margin-top:auto; font-size:11px; color:var(--muted); line-height:2}
+.ide-local b,.ide-bottom span {color:var(--purple)}
+.ide-bar {grid-area:bar; display:flex; gap:9px; align-items:center; padding:8px 10px}
+.ide-bar>div:first-child {margin-right:auto; min-width:0}
+.ide-rev,.ide-pinned,.ide-kind,.ide-note {padding:8px 10px; background:var(--raised); color:var(--purple); font-size:12px; font-weight:600; border-radius:5px}
+.ide-bar .ide-rev,.ide-bar .ide-pinned {white-space:nowrap; flex:0 1 170px; text-align:center}
+.ide-controls,.ide-switch {display:flex; align-items:center; gap:7px}
+.ide-controls .ide-toggle {display:none}
+.ide-projections {grid-area:nav; padding:4px; display:flex; gap:4px}
+.ide-root .ide-tab {padding:7px 12px; text-align:center; font-weight:600; border-radius:4px; color:var(--muted); min-width:85px; font-size:13px; white-space:nowrap}
+.ide-projections .ide-tab {flex:1}
+.ide-root :is(.ide-item,.ide-tab,.ide-route,.ide-tile,.ide-time,.ide-tr,.ide-check,.ide-review-row,.ide-log):is(button,a):hover {background:var(--picked); color:var(--blue)}
+.ide-document {grid-area:editor; padding:0 11px 10px; display:flex; flex-direction:column; gap:12px}
+.ide-document>* {flex-shrink:0}
+.ide-title,.ide-bottom {display:flex; align-items:center; justify-content:space-between; gap:10px}
+.ide-title h3 {margin-right:auto}
+.ide-document .ide-title {padding:7px 3px; border-bottom:1px solid var(--line); min-height:47px}
+.ide-bottom {font-size:11px; color:var(--muted)}
+.ide-switch {flex-wrap:wrap}
+.ide-switch .field {width:auto; font-size:12px; min-height:32px; padding:6px 10px}
+.ide-switch span.muted {margin-left:auto; font-size:11px}
+.ide-inspector {grid-area:side; display:flex; flex-direction:column; gap:15px; padding:16px 12px}
+.ide-inspector>* {flex-shrink:0}
+.ide-inspector h3 {font-size:18px; overflow-wrap:anywhere}
+.ide-inspector h4 {margin-top:12px}
+.ide-inspector :is(label,p) {color:var(--muted); font-size:12px}
+.ide-inspector dl>div {display:grid; grid-template-columns:39% 1fr; gap:4px; padding:11px 0; border-top:1px solid var(--line); font-size:12px}
+.ide-inspector dt {color:var(--muted)}
+.ide-inspector dd {font-weight:600}
+.ide-kind,.ide-note {background:var(--picked); color:var(--blue)}
+.ide-edit {display:flex; gap:10px; align-items:center; font-size:15px}
+.ide-edit .field {flex:1; width:0; min-width:55px}
+.ide-note {padding:14px 10px; color:var(--text)}
+.ide-note p {margin-top:8px; font-weight:400}
+.ide-inspector .btn {min-height:38px}
+.ide-dock {grid-area:dock; padding:6px 10px}
+.ide-dock .ide-switch {gap:0; flex-wrap:nowrap; overflow:auto; margin-bottom:5px}
+.ide-dock .ide-tab {min-width:auto; font-size:12px}
+.ide-dock .ide-tab.active {background:none; color:var(--text)}
+.ide-log {display:grid; grid-template-columns:82px 92px 1fr 20px; gap:14px; align-items:center; padding:6px 0; color:var(--muted); font-size:11px}
+.ide-log b {background:var(--raised); border-radius:4px; padding:5px; color:var(--blue)}
+.ide-log:nth-of-type(1) b {color:var(--amber)}
+.ide-log span:nth-last-child(1) {color:var(--text)}
+
+/* Relationships follow the horizontal grid, so connectors remain aligned at every size. */
+.ide-canvas,.ide-scroll {overflow:auto}
+.ide-canvas {
+  flex:1 0 auto; min-height:226px;
+  background-color:color-mix(in srgb, var(--panel) 23%,var(--bg));
+  background-image:linear-gradient(90deg,var(--grid-ink) 1px,transparent 1px),linear-gradient(var(--grid-ink) 1px,transparent 1px);
+  --grid-ink:color-mix(in srgb,var(--line) 43%,transparent);
+  background-size:30px 30px;
+}
+.ide-graph {
+  --gap:22px; --vertical:clamp(58px,10vh,124px);
+  min-width:580px; height:100%; min-height:calc(180px + var(--vertical)); padding:3px 10px;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-content:center;
+  column-gap:var(--gap); row-gap:var(--vertical);
+}
+.ide-node {position:relative; min-width:0; display:flex}
+.ide-node-card {
+  display:flex; flex-direction:column; align-items:stretch; width:100%; min-width:0; min-height:86px;
+  gap:12px; padding:9px 8px; justify-content:space-between; background:var(--raised);
+  border:1px solid var(--stroke); border-left:3px solid var(--tone); border-radius:5px;
+}
+.ide-node-card>span {display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px; font-size:9px; color:var(--tone)}
+.ide-node-card strong {font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ide-node-card small {display:block; font-size:10px}
+.ide-node.active .ide-node-card,.ide-node-card:hover {border-color:var(--tone); background:color-mix(in srgb,var(--tone) 7%,var(--raised))}
+.ide-node:not(.bottom):not(:nth-child(4))::after {
+  content:'→'; position:absolute; left:100%; top:50%; transform:translateY(-50%); width:var(--gap);
+  font-size:21px; line-height:1; text-align:center; color:var(--tone);
+}
+.ide-pass {align-self:center; border-top:1px dashed var(--muted); margin-right:calc(0px - var(--gap))}
+.ide-node:nth-child(5) {grid-column:2}
+.ide-node.bottom::before {
+  content:""; width:2px; height:var(--vertical); background:var(--tone); position:absolute; bottom:100%; left:50%;
+}
+.ide-edge {
+  position:absolute; bottom:calc(100% + var(--vertical)/2); transform:translate(-50%,50%); left:50%;
+  color:var(--tone); font-size:10px; white-space:nowrap; background:var(--sheet); padding:3px;
+}
+.ide-graph.impact .ide-node:not(.bottom) {box-shadow:0 0 0 2px var(--amber); border-radius:5px}
+.ide-graph.impact .bottom {opacity:.55}
+
+.ide-overview,.ide-stats,.ide-pair {display:grid; gap:12px}
+.ide-stats {grid-auto-flow:column; grid-auto-columns:1fr}
+.ide-stat,.ide-overview section,.ide-columns section {border-radius:6px; background:var(--panel); border:1px solid var(--line); padding:14px}
+.ide-stat {display:flex; flex-direction:column; gap:8px; font-weight:600; color:var(--muted)}
+.ide-stat strong {font-size:22px}
+.ide-overview {grid-template-columns:1.6fr 1fr}
+.ide-overview section {display:flex; flex-direction:column; gap:12px; min-width:0}
+.ide-route,.ide-tile,.ide-change {border-radius:5px; background:var(--raised); padding:12px; overflow-wrap:anywhere}
+.ide-route small {color:var(--blue); margin-right:6px}
+.ide-sheet,.ide-times,.ide-review-list {min-width:552px}
+.ide-tr,.ide-time,.ide-review-row,.ide-check {
+  display:grid; gap:8px; align-items:center; width:100%; padding:13px 10px; font-size:12px;
+  grid-template-columns:64px minmax(120px,1fr) 75px 73px 52px 40px;
+  background:var(--panel); overflow-wrap:anywhere;
+}
+.ide-tr:nth-child(odd),.ide-time:nth-child(odd),.ide-review-row:nth-child(odd),.ide-check:nth-child(odd) {background:var(--raised)}
+.ide-label {font-size:11px; color:var(--tone); background:color-mix(in srgb,var(--tone) 14%,transparent); padding:4px 6px; text-align:center; border-radius:4px}
+.ide-columns {display:grid; grid-auto-flow:column; grid-auto-columns:minmax(134px,1fr); gap:8px}
+.ide-columns section {padding:10px}
+.ide-columns h4 {font-size:12px}
+.ide-tile {width:100%; margin-top:10px; display:grid; gap:14px; padding:10px; font-size:12px}
+.ide-tile .row {justify-content:space-between}
+.ide-time {grid-template-columns:28% 1fr}
+.ide-time small,.ide-review-row small {display:block; margin:3px 0}
+.ide-time div {display:flex; background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px calc(100% / var(--parts))); padding:8px 0}
+.ide-time div span {flex:1; text-align:center; font-size:11px}
+.ide-time b {text-align:center; color:#091624; padding:3px 0; border-radius:4px; font-size:11px; min-width:20px}
+.ide-check {grid-template-columns:30% 1fr 80px; gap:12px; min-height:55px}
+.ide-check strong,.ide-review-row b:first-child {color:var(--blue)}
+.ide-empty {display:grid; place-content:center; height:100%; gap:16px}
+
+.ide-version {display:flex; flex-direction:column; padding:22px; gap:14px}
+.ide-version h2 {font-size:26px}
+.ide-version .ide-box {padding:18px; background:var(--panel)}
+.ide-version nav.ide-switch {padding:6px}
+.ide-version .ide-tab {min-width:140px}
+.ide-version .ide-box :is(p,h4,.ide-switch),.ide-decision .btn {margin-top:16px}
+.ide-version .ide-box h3 {margin-bottom:12px}
+.ide-version .ide-title h3 {margin-bottom:0}
+.ide-version .ide-scroll {margin-top:18px}
+.ide-version .ide-review-list {min-width:390px}
+.ide-review-row {grid-template-columns:60px 1fr 60px 72px; padding:18px 10px}
+.ide-pair {grid-template-columns:2fr minmax(285px,1fr)}
+.ide-pair.equal {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ide-decision .btn {width:100%}
+.ide-change {margin-top:10px; background:var(--sheet); font-size:15px}
+.ide-version .ide-box h4 {margin-top:26px}
+.ide-version .ide-switch .ide-tab {text-align:center}
+
+@media(max-height:850px) {
+  .ide-layout {gap:8px; grid-template-rows:50px 40px minmax(0,1fr) 136px; padding:10px}
+  .ide-explorer,.ide-inspector,.ide-document {gap:8px}
+  .ide-inspector dl>div {padding:7px 0}
+  .ide-explorer .ide-item {padding-top:5px; padding-bottom:5px}
+  .ide-log {padding:2px 0}
+  .ide-graph {--vertical:56px}
+}
+@container ide (max-width:1100px) {
+  .ide-layout {
+    grid-template-columns:minmax(0,1fr) 245px;
+    grid-template-areas:"bar bar" "nav side" "editor side" "dock side";
+    gap:8px; padding:10px;
+  }
+  .ide-explorer {display:none; grid-area:auto; position:absolute; top:70px; bottom:10px; left:10px; z-index:3; width:214px; box-shadow:0 10px 40px #0007}
+  .show-left .ide-explorer {display:flex}
+  .ide-explorer .ide-close {display:inline-block}
+  .ide-controls .ide-left {display:inline-flex}
+  .ide-bar .ide-pinned {display:none}
+  .ide-version {padding:16px}
+}
+@container ide (max-width:870px) {
+  .ide-layout {grid-template-columns:minmax(0,1fr); grid-template-areas:"bar" "nav" "editor" "dock"}
+  .ide-bar .ide-rev {display:none}
+  .ide-controls .ide-right {display:inline-flex}
+  .ide-inspector {display:none; grid-area:auto; position:absolute; top:70px; bottom:10px; right:10px; width:min(288px,86%); z-index:2; box-shadow:0 10px 40px #0007; background:var(--panel)}
+  .show-right .ide-inspector {display:flex}
+  .ide-inspector .ide-close {display:inline-block}
+  .ide-pair {grid-template-columns:minmax(0,1fr)}
+  .ide-version .ide-stats {grid-auto-flow:row; grid-template-columns:1fr 1fr}
+  .ide-version .ide-tab {min-width:auto}
+}
+@container ide (max-width:640px) {
+  .ide-layout {padding:7px; grid-template-rows:auto 42px minmax(0,1fr) 156px; min-height:630px}
+  .ide-bar {display:block}
+  .ide-bar small {display:none}
+  .ide-controls {margin-top:6px; gap:5px}
+  .ide-controls .btn {padding:5px 7px; flex:auto}
+  .ide-inspector,.ide-explorer {top:98px}
+  .ide-title h3,.ide-root h3 {font-size:14px}
+  .ide-root .ide-tab {min-width:0; padding:6px 4px; font-size:12px}
+  .ide-switch .ide-tab {min-width:50px}
+  .ide-log {grid-template-columns:60px 62px 1fr 14px; gap:3px; font-size:10px}
+  .ide-log :last-child {white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+  .ide-document .ide-title .muted {display:none}
+  .ide-stat {padding:10px; font-size:11px}
+  .ide-stat strong {font-size:16px}
+  .ide-stats,.ide-pair {gap:7px}
+  .ide-overview {grid-template-columns:1fr}
+  .ide-check {font-size:11px; padding:10px 5px; gap:5px; grid-template-columns:30% 1fr 55px}
+  .ide-version {padding:10px}
+  .ide-version h2 {font-size:20px}
+  .ide-version .ide-box {padding:12px}
+  .ide-version .ide-switch .ide-tab {flex:1; padding:6px 3px; min-width:auto}
+  .ide-version .ide-title {flex-wrap:wrap}
+  .ide-pair.equal .ide-box h3 {font-size:14px}
+  .ide-review-row {padding:12px 4px; grid-template-columns:48px 1fr 53px 48px; font-size:11px}
+  .ide-version .ide-review-list {min-width:270px}
+}
