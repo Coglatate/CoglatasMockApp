@@ -1,3 +1,11 @@
 /CoglatasMockApp.html
 .DS_Store
 node_modules/
+/vendor/
+/.storybook/public/
+/storybook-static/
+/.angular/
+/dist/
+/out-tsc/
+/test-results/
+/vendor-staging-*/

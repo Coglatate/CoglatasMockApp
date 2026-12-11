@@ -18,8 +18,8 @@
     <div class="section-title row"><h2>${name}</h2><small>${en}</small><span class="spacer"></span><a href="#/${url}">すべて表示 ${icon('arrow-right',14)}</a></div>${body}</section>`;
   const art=p=>`style="background-position:${p.cover*50}% center"`;
   function cards(projects) {
-    return `<div class="cards">${projects.map((p,i)=>`
-      <article class="project-card">
+    return `<div class="cards" role="list">${projects.map((p,i)=>`
+      <article class="project-card" role="listitem">
         <a href="#/projects/${p.id}" aria-label="${esc(p.name)}">
           <div class="art" ${art(p)}>${badge(p.status)}</div>
           <div class="card-info">
@@ -33,7 +33,7 @@
         <button class="icon-btn more" data-action="project-menu" data-id="${p.id}" aria-label="${esc(p.name)}のメニュー">${icon('ellipsis',18)}</button>
       </article>`).join('')}</div>`;
   }
-  const jp=date=>date.replace(/-(\d{2})-(\d{2})/,'年$1月$2日');
+  const jp=date=>date.replace(/-0?(\d{1,2})-0?(\d{1,2})/,'年$1月$2日');
   const projectMenu=id=>{
     const p=C.project(id);
     C.modal(p.name,C.linkList([
@@ -49,7 +49,7 @@
     const mentions=notices.filter(n=>!n.read && n.icon==='at-sign').length;
     const count=C.unreadCount();
     return [
-      ['レビュー依頼',`${review}件の変更案がレビュー待ちです`,review,'git-pull-request','red',C.reviewPath()],
+      ['レビュー依頼',`${review}件のレビュー依頼があります`,review,'triangle-alert','red',C.reviewPath()],
       ['期限切れのタスク',`${late}件のタスクが期限を過ぎています`,late,'clock','amber','tasks/late'],
       ['ブロック中のタスク',`${blocked}件のタスクがブロックされています`,blocked,'triangle-alert','amber','tasks/blocked'],
       ['自分宛のメンション',`${mentions}件の未読メンションがあります`,mentions,'at-sign','blue','notifications'],
@@ -69,27 +69,54 @@
   function recentProjects(projects) {
     return projects.slice(0,5).map(p=>`
       <a class="small-link recent" href="#/projects/${p.id}">
-        <span class="art" ${art(p)}></span><span class="clip">${esc(p.name)}<small>${esc(p.group)}</small></span>
+        <span class="art" ${art(p)}></span><span class="clip" title="${esc(p.name)}">${esc(p.name)}<small>${esc(p.id==='1'?'株式会社サンプル':p.group)}</small></span>
         <small>${p.progress}%</small>${meter(p.progress,'var(--primary)')}${badge(p.status)}</a>`).join('');
   }
+  const roomPath=r=>(r.team?'team/':'dm/')+r.id;
+  const more=(kind,id,name)=>`<button class="icon-btn" data-action="home-${kind}" data-id="${esc(id)}"
+    aria-label="${esc(name)}のメニュー">${icon('ellipsis',16)}</button>`;
   function recentMessages() {
     const list=C.state.chat.rooms.filter(r=>!r.team||r.unread||r.messages.at(-1)?.mine);
     list.sort((a,b)=>Number(!!b.messages.at(-1)?.mine)-Number(!!a.messages.at(-1)?.mine)||
       Number(!!a.team)-Number(!!b.team)||Number(!!b.unread)-Number(!!a.unread));
     return list.slice(0,4).map(r=>{
       const m=r.messages.at(-1);
-      return `<a class="small-link msgs" href="#/${r.team?'team':'dm'}/${r.id}">
-        ${avatar(m?.author||r.name)}<b class="clip">${esc(r.name)}</b>
-        <span class="clip">${esc(m?.text||'添付メッセージ')}<small class="clip">${esc(r.team||'ダイレクトメッセージ')}</small></span>
-        <small>${esc(m?.time)}</small><span>${r.unread?`<b class="alert-count">${r.unread}</b>`:''}</span></a>`;
+      const preview=m?.text||(m?'添付メッセージ':'会話を始める');
+      return `<div class="quick-row">
+        <a class="small-link msgs${r.unread?' unread':''}" href="#/${esc(roomPath(r))}">
+          ${avatar(r.team?m?.author||r.name:r.name)}<b class="clip">${esc(r.name)}</b>
+          <span class="clip">${esc(preview)}<small class="clip">${esc(r.team||(r.members?'グループDM':'ダイレクトメッセージ'))}</small></span>
+          <span class="msg-time"><small>${esc(m?.time)}</small>${r.unread?`<b class="alert-count">${r.unread}</b>`:''}</span>
+        </a>${more('room',r.id,r.name)}</div>`;
     }).join('');
   }
   function recentFiles(files) {
-    return files.slice(0,4).map(f=>`<a class="small-link recent-file" href="#/files/${esc(f.id)}">
-      <span class="ext">${esc(f.name.split('.').pop().slice(0,3).toUpperCase())}</span>
-      <span class="clip">${esc(f.name)}<small>${esc(C.project(f.project)?.name || '個人用')}</small></span>
-      <small>${esc(f.time)}</small><span>${esc(f.owner)}</span></a>`).join('');
+    return files.slice(0,4).map(f=>{
+      const ext=f.name.includes('.')?f.name.split('.').pop().slice(0,3).toUpperCase():'FILE';
+      return `<div class="quick-row">
+        <a class="small-link recent-file" href="#/files/${esc(f.id)}">
+          <span class="ext" data-ext="${esc(ext)}">${esc(ext)}</span>
+          <span class="clip" title="${esc(f.name)}">${esc(f.name)}<small class="clip">${esc(C.project(f.project)?.name || '個人用')}</small></span>
+          <small>${esc(f.time)}</small><small class="clip">${esc(f.owner)}</small>
+        </a>${more('file',f.id,f.name)}</div>`;
+    }).join('');
   }
+  action('home-room',el=>{
+    const room=C.state.chat.rooms.find(r=>r.id===el.dataset.id);
+    const path=roomPath(room);
+    C.modal(room.name,C.linkList([
+      [path,'会話を開く','message-circle'],
+      [path+'/files','共有ファイル','paperclip'],
+      [path+'/tasks','共有タスク','square-check']
+    ]));
+  });
+  action('home-file',el=>{
+    const f=C.state.files.find(f=>f.id===el.dataset.id);
+    C.modal(f.name,C.linkList([
+      ['files/'+f.id,'プレビュー','file'],['files/project/'+f.project,'プロジェクトファイル','folder']
+    ])+`<button class="choice" data-action="fh-link" data-id="${esc(f.id)}">${icon('link')}ファイルを関連付け</button>
+    <button class="choice" data-action="fh-share" data-value="${esc(f.id)}">${icon('share-2')}共有リンクを表示</button>`);
+  });
   C.pages.home=()=>{
     const {projects,tasks,files,name}=C.state;
     const today=tasks.filter(C.filters.today).sort((a,b)=>a.time.localeCompare(b.time));
