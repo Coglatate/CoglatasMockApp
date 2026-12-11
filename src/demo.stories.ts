@@ -34,3 +34,8 @@ export const Feedback: Story = {
   name: 'Presentation Feedback and Results',
   args: { start: 'aq/feedback/1/answer', label: 'Presentation Feedback' },
 };
+
+export const CreateTask: Story = {
+  name: 'Create a Project Task',
+  args: { start: 'projects/4/tasks/new', label: 'Create a Task and Open the Board' },
+};

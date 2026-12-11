@@ -73,7 +73,8 @@ try {
     await page.locator('#view .home').waitFor();
     assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),saved);
   });
-  assert.ok(screens.length >= 46);
+  assert.ok(screens.length >= 47);
+  assert.ok(screens.some(entry=>entry.id==='demo--create-task'));
   await scenario('All '+screens.length+' demo & Penpot stories render',async page=>{
     for (const {id} of screens) {
       await page.goto(base+'iframe.html?id='+id+'&viewMode=story');
@@ -85,6 +86,7 @@ try {
     }
   });
   await scenario('Angular workflow and permissions', page=>product(page,base));
+  await scenario('Mobile Angular workflow and permissions', page=>product(page,base), {width:390, height:844});
 } finally {
   await browser.close();
 }

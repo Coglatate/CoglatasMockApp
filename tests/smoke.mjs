@@ -132,4 +132,23 @@ assert.equal(C.project('4').revision,42);
 assert.equal(C.reviewCount(),1);
 assert.equal(C.reviewPath(),'ide/reviews/1');
 assert.equal(JSON.parse(storage.get('coglatas.mock.1')).projects[0].name,'新規開発');
+
+// The direct project route works without first opening a quick-create dialog.
+assert.match(route('projects/4/board'),/href="#\/projects\/4\/tasks\/new"/);
+assert.match(route('projects/4/tasks/new'),/id="wk-create-task"/);
+const total=C.project('4').total;
+const scheduled={title:'発表用の資料 <確認>',priority:'高',owner:C.people[1],due:'2026-10-22',
+  time:'16:30',description:'スライドを確認',status:'進行中'};
+submit('wk-create-task',{...scheduled,title:'   '},{project:'4'});
+assert.equal(C.project('4').total,total);
+submit('wk-create-task',scheduled,{project:'4'});
+const created=C.state.tasks[0];
+assert.equal(created.project,'4');
+assert.equal(C.project('4').total,total+1);
+assert.equal(context.location.hash,'/'+C.taskPath(created));
+assert.equal(JSON.parse(storage.get('coglatas.mock.1')).tasks[0].title,scheduled.title);
+for(const path of [C.taskPath(created),'projects/4/board','projects/4/gantt','calendar/2026-10-22']){
+  assert.match(route(path),/発表用の資料 &lt;確認&gt;/);
+}
+assert.doesNotMatch(route('projects/1/list'),/発表用の資料/);
 console.log('Passed: project, task, timeline, file link, chat, feedback, review gate, persistence');
