@@ -3,6 +3,9 @@ import { signal } from '@angular/core';
 import { Observable, map, timer } from 'rxjs';
 import type { UpdateTaskRequestDto } from '../../vendor/src/app/features/projects/projects.api';
 import type { TaskStatus } from '../../vendor/src/app/features/projects/projects.types';
+import type {
+  TaskCreateApi, TaskCreateOptions, TaskCreateRequestDto, TaskCreateSuccess
+} from '../../vendor/src/app/features/projects/task-create.api';
 import { MEMBER_WORKSPACE } from '../../vendor/src/app/features/workspaces/workspaces.mock';
 import type { WorkspaceCardViewModel } from '../../vendor/src/app/features/workspaces/workspaces.types';
 
@@ -23,6 +26,11 @@ export const workspace: WorkspaceCardViewModel = {
 };
 
 const policy = { webEnabled: false, projectFilesEnabled: false };
+const assignees = [
+  { userId: 'yamada', displayName: '山田 太郎' },
+  { userId: 'sato', displayName: '佐藤 美咲' },
+  { userId: 'suzuki', displayName: '鈴木 健太' }
+];
 const page = (items: unknown[]) => ({ items, totalCount: items.length, page: 1, hasMore: false });
 const field = (value?: string | null) => ({ value, source: value ? 'taskSpecific' : 'notSet' });
 const item = (id: string, text: string, isCompleted = false) => ({ id, text, isCompleted, version: 1 });
@@ -68,13 +76,57 @@ function patchTask(current: Task, body: UpdateTaskRequestDto): Task {
 }
 
 // A fresh instance is created for every story. HttpClient has no network fallback.
-export class FixtureBackend implements HttpBackend {
+export class FixtureBackend implements HttpBackend, Pick<TaskCreateApi, 'getOptions' | 'createTask'> {
   readonly tasks = signal(seed());
 
   constructor(readonly readOnly: boolean) {}
 
   handle(req: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     return timer(25).pipe(map(() => new HttpResponse({ body: this.response(req) })));
+  }
+
+  // The product wire API requires UUIDs. Supply its typed results directly so
+  // the real page and facade can work with the same short IDs as the list.
+  getOptions(projectId: string): Observable<TaskCreateOptions> {
+    return timer(25).pipe(map(() => {
+      const project = projects.find(p => p.id === projectId);
+      if (!project) throw new HttpErrorResponse({ status: 404 });
+      return {
+        requestId: 'demo-options', projectId, projectTitle: project.title, workspaceId: workspace.id,
+        canCreateTask: !this.readOnly, canManageProject: false, assignees,
+        milestones: [{ id: 'release', title: project.id === '4' ? 'v1.0 リリース' : 'サイト公開' }],
+        projectScope: { policy, version: 1, canSetTaskOverride: false }
+      };
+    }));
+  }
+
+  createTask(projectId: string, workspaceId: string, body: TaskCreateRequestDto,
+             _key: string, onDispatch?: () => void): Observable<TaskCreateSuccess> {
+    return timer(25).pipe(map(() => {
+      if (this.readOnly || workspaceId !== workspace.id || !projects.some(p => p.id === projectId)) {
+        throw new HttpErrorResponse({ status: 403 });
+      }
+      onDispatch?.();
+      const id = 'TS-' + (100 + this.tasks().length);
+      const assignee = assignees.find(a => a.userId === body.primaryAssigneeUserId);
+      const created = {
+        ...task(id, projectId, body.title, 'notStarted', '未着手', body.description ?? '',
+          assignee?.displayName ?? '未割り当て', body.dueDate ?? ''),
+        plannedStartDate: body.startDate ?? '', priority: body.priority, milestoneId: body.milestoneId ?? null,
+        brief: { goal: field(body.goal), deliverable: field(body.deliverable), constraints: field(body.constraints) },
+        progressPercent: 0, checklist: [], comments: []
+      };
+      this.tasks.update(tasks => [created, ...tasks]);
+      return {
+        requestId: 'demo-create-' + id, warnings: [],
+        data: {
+          taskId: id, workspaceId, projectId, title: created.title, priority: created.priority,
+          milestoneId: created.milestoneId, primaryAssigneeUserId: assignee?.userId ?? null,
+          version: 1, status: 0, workflowStageId: 'todo',
+          sourceScopeMode: body.sourceScopeMode, taskOverridePolicy: null
+        }
+      };
+    }));
   }
 
   private response({ url, method, body }: HttpRequest<unknown>): unknown {

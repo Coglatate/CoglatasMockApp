@@ -3,7 +3,9 @@
   const {esc,icon,avatar,taskPath,project,title,stats,badge,due,check,meter,action,modal,go,empty}=C;
   const byId=id=>C.state.tasks.find(t=>t.id===id);
   const forProject=id=>C.state.tasks.filter(t=>t.project===id);
-  const newTask=(id='')=>`<button class="btn primary" data-action="new-task" data-project="${id}">${icon('plus')}タスク作成</button>`;
+  const newTask=id=>id
+    ? `<a class="btn primary" href="#/projects/${id}/tasks/new">${icon('plus')}タスク作成</a>`
+    : `<button class="btn primary" data-action="new-task">${icon('plus')}タスク作成</button>`;
   const clock=()=>new Date().toTimeString().slice(0,5);
   const tab=(url,label,current)=>`<a href="#/${url}" ${current?'aria-current="page"':''}>${esc(label)}</a>`;
   const tabs=(options,key)=>`<nav class="wk-tabs">${options.map(([id,name,url])=>tab(url,name,id===key)).join('')}</nav>`;
@@ -241,6 +243,7 @@
     return `<div class="page">
       <div class="wk-breadcrumb"><a href="#/projects">プロジェクト</a> / <a href="#/projects/${p.id}">${esc(p.name)}</a> / <a href="#/projects/${p.id}/list">タスク</a> / ${t.id}</div>
       ${title(t.title,`${t.id} ・ ${t.stage} ・ v${t.version}`,`
+        <a class="btn" href="#/projects/${p.id}/board">${icon('kanban')}ボードで確認</a>
         <button class="btn" data-action="edit-task" data-id="${t.id}">${icon('pencil')}編集</button>
         <a class="btn primary" href="#/ide/graph/${p.id}/${t.id}">${icon('workflow')}ProjectIDE で計画を編集</a>`)}
       <div class="wk-split wk-details"><div class="wk-stack">
@@ -273,7 +276,7 @@
     if(!id||Object.hasOwn(projectFilters,id))return portfolio(id);
     const p=project(id);
     if(!p)return null;
-    if(key==='tasks'&&tid==='new')return `<div class="page">${title('タスク作成',p.name,newTask(id))}</div>`;
+    if(key==='tasks'&&tid==='new')return createTaskPage(p);
     if(key==='tasks'&&tid)return byId(tid)?.project===id?taskDetail(byId(tid)):null;
     return detail(p,key==='tasks'?'list':key);
   };
@@ -337,20 +340,25 @@
     else t.checks.push({label:body,done:false});
     taskEvent(t,comment?'コメントを追加':'チェック項目を追加');C.render();C.toast('追加しました');
   });
-  function form(heading,fields,defaults,confirm,submit) {
-    modal(heading,`<form id="wk-form" class="wk-stack">${fields.map(([name,label,kind='text'])=>{
+  const readForm=el=>Object.fromEntries(Array.from(new FormData(el),([k,v])=>[k,v.trim()]));
+  function controls(fields,defaults){
+    return fields.map(([name,label,kind='text'])=>{
       const value=defaults[name]||'';
       const input=Array.isArray(kind)?`<select name="${name}" class="field">${options(kind,value)}</select>`:
         kind==='textarea'?`<textarea name="${name}" class="field" maxlength="700">${esc(value)}</textarea>`:
         `<input class="field" name="${name}" value="${esc(value)}" type="${kind}" maxlength="80" ${kind==='text'?'pattern=".*\\S.*"':''} required>`;
       return `<label>${label}${input}</label>`;
-    }).join('')}<div class="actions"><button type="button" class="btn" data-action="close">キャンセル</button>
+    }).join('');
+  }
+  function form(heading,fields,defaults,confirm,submit) {
+    modal(heading,`<form id="wk-form" class="wk-stack">${controls(fields,defaults)}
+      <div class="actions"><button type="button" class="btn" data-action="close">キャンセル</button>
       <button class="btn primary">${confirm}</button></div></form>`);
     const el=document.getElementById('wk-form');
     el.elements[0].focus();
     el.onsubmit=e=>{
       e.preventDefault();
-      const data=Object.fromEntries(Array.from(new FormData(el),([k,v])=>[k,v.trim()]));
+      const data=readForm(el);
       if(fields.some(([k,,kind])=>!kind&&!data[k]))return;
       C.closeModal();submit(data);
     };
@@ -374,27 +382,87 @@
       record(item.name+(p?' を編集':' を作成'),path);go(path);C.toast(p?'設定を保存しました':'プロジェクトを作成しました');
     });
   }
+  // Both quick creation and the project route commit through the same state change.
+  function saveTask(t,{status,...data}) {
+    const item=t||{id:'TS-'+(100+C.state.tasks.length),stage:'作業',status:'未着手',checks:[],comments:[],version:0,created:true};
+    Object.assign(item,data);
+    if(!t){
+      const p=project(item.project);
+      p.total++;
+      p.progress=Math.round(100*p.done/p.total);
+      if(p.status==='完了')p.status='進行中';
+      C.state.tasks.unshift(item);
+    }
+    changeStatus(item,status);
+    taskEvent(item,t?'タスクを編集':'タスクを作成');
+    go(taskPath(item));C.toast(t?'タスクを更新しました':'タスクを作成しました');
+  }
+  const taskDefaults=(id,date=C.today)=>({
+    project:id,owner:C.state.name,priority:'中',status:'未着手',due:date,time:'17:00'
+  });
+  const assignments=()=>[
+    ['owner','担当者',people()],['priority','優先度',['高','中','低']],['status','状態',C.stages]
+  ];
+  const deadline=[['due','期限','date'],['time','時刻','time']];
+  const description=['description','説明（任意）','textarea'];
+
   function taskForm(t,pid,date) {
-    const defaults=t||{project:pid||((C.parts[0]==='projects' && project(C.parts[1]))?C.parts[1]:C.state.projects[0].id),due:date||C.today,time:'17:00',priority:'中'};
+    const current=C.parts[0]==='projects'&&project(C.parts[1]);
+    const defaults=t||taskDefaults(pid||current?.id||C.state.projects[0].id,date);
     form(t?'タスクを編集':'タスク作成',[
       ['title','タスク名'],...(t?[]:[['project','プロジェクト',projectOptions()]]),
-      ['owner','担当者',people()],['priority','優先度',['高','中','低']],['status','状態',C.stages],
-      ['due','期限','date'],['time','時刻','time'],['description','説明（任意）','textarea']
-    ],defaults,t?'保存':'タスクを作成',({status,...data})=>{
-      const item=t||{id:'TS-'+(100+C.state.tasks.length),stage:'作業',status:'未着手',checks:[],comments:[],version:0,created:true};
-      Object.assign(item,data);
-      if(!t){
-        const p=project(item.project);
-        p.total++;
-        p.progress=Math.round(100*p.done/p.total);
-        if(p.status==='完了')p.status='進行中';
-        C.state.tasks.unshift(item);
-      }
-      changeStatus(item,status);
-      taskEvent(item,t?'タスクを編集':'タスクを作成');
-      go(taskPath(item));C.toast(t?'タスクを更新しました':'タスクを作成しました');
-    });
+      ...assignments(),...deadline,description
+    ],defaults,t?'保存':'タスクを作成',data=>saveTask(t,data));
   }
+
+  function taskPreview(t) {
+    return `<div class="row">${badge(t.status)}<span class="spacer"></span>${badge(t.priority)}</div>
+      <h3>${esc(t.title||'タスク名を入力してください')}</h3>
+      <div class="row">${avatar(t.owner,24)}<span class="clip">${esc(t.owner)}</span></div>
+      <div class="row muted">${icon('calendar',15)}${t.due?esc(C.jp(t.due)):'期限未設定'} ${esc(t.time)}</div>`;
+  }
+  function createTaskPage(p) {
+    const defaults=taskDefaults(p.id);
+    const parent='#/projects/'+p.id;
+    return `<div class="page wk-create">
+      <nav class="wk-breadcrumb" aria-label="パンくず">
+        <a href="#/projects">プロジェクト</a> / <a href="${parent}">${esc(p.name)}</a> /
+        <a href="${parent}/list">タスク</a> / 新規作成
+      </nav>
+      ${title('タスクを作成',p.name,`<a class="btn" href="${parent}">${icon('arrow-left')}プロジェクトに戻る</a>`)}
+      <div class="wk-split wk-details">
+        <form id="wk-create-task" class="panel wk-pad wk-stack" data-project="${p.id}">
+          ${controls([['title','タスク名（必須）'],description],defaults)}
+          <div class="wk-assign">${controls(assignments(),defaults)}</div>
+          <div class="wk-deadline">${controls(deadline,defaults)}</div>
+          <div class="actions">
+            <a href="${parent}" class="btn">キャンセル</a>
+            <button type="submit" class="btn primary">${icon('plus')}タスクを作成</button>
+          </div>
+        </form>
+        <aside class="panel wk-pad wk-stack">
+          <h2>タスクのプレビュー</h2>
+          <div id="wk-preview" class="wk-stack">${taskPreview(defaults)}</div>
+          <h2>プロジェクトの進捗</h2>
+          <div class="row">${meter(p.progress)}<b>${p.progress}%</b></div>
+          ${facts([['完了',p.done+' / '+p.total+' 件'],['責任者',p.owner],['目標日',C.jp(p.due)]])}
+        </aside>
+      </div>
+    </div>`;
+  }
+  document.addEventListener('input',({target})=>{
+    if(target.form?.id==='wk-create-task'){
+      document.getElementById('wk-preview').innerHTML=taskPreview(readForm(target.form));
+    }
+  });
+  document.addEventListener('submit',e=>{
+    const el=e.target;
+    if(el.id!=='wk-create-task')return;
+    e.preventDefault();
+    const data=readForm(el);
+    if(!data.title||!el.reportValidity()||!project(el.dataset.project))return;
+    saveTask(null,{...data,project:el.dataset.project});
+  });
   action('new-project',()=>projectForm());
   action('edit-project',el=>projectForm(project(el.dataset.id)));
   action('new-task',el=>taskForm(null,el.dataset.project,el.dataset.due));

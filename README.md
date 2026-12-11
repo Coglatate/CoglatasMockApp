@@ -12,16 +12,18 @@ The Storybook landing page opens **Demo / Interactive Demo / Start from Home**. 
 | --- | --- | --- |
 | Storybook | `./` | Browse stories, change viewport sizes, and explore the interactive demo. |
 | Standalone presentation | `./demo.html#/home` | Navigate the mock application without the Storybook sidebar. |
-| Product Angular workflow | `./?path=/story/product-workflow--workspaces` | Navigate from a workspace to projects and edit and save a task. |
+| Product Angular workflow | `./?path=/story/product-workflow--workspaces` | Navigate from a workspace to a project, then create, edit and save a task. |
+| Task creation in the portable demo | `./demo.html#/projects/4/tasks/new` | Preview a card, create a task and open its board. |
+| Product Angular task creation | `./?path=/story/product-workflow--create-task` | Try the product form, validation, task brief and return to the task list. |
 | Read-only access | `./?path=/story/product-workflow--read-only` | Inspect the same task with read-only permissions. |
 | Plan changes | `./?path=/story/demo--release` | Change effort, inspect the semantic diff, validate, review, and apply the proposal. |
 | From conversation to task | `./?path=/story/demo--conversation` | Reply to a thread, inspect a task, and associate a file. |
 
 ### Story categories
 
-- **Demo (5 stories):** The full application and the standalone presentation persist changes in the browser's localStorage. The other four stories provide isolated entry points for sign-in, conversations, plan changes, and presentation feedback.
-- **Product / Workflow (4 stories):** Builds the workspace dashboard, project portfolio, and task detail Angular components and styles from a [pinned Coglatas revision](https://github.com/Coglatate/Coglatas/tree/393669485fa9c90855882c250579aecb3c927219/frontend/src/app). Navigation and the intermediate project task list are demo-specific. An in-memory HttpBackend handles requests, and edits are reflected in the list within the same story. Switching stories resets the fixture.
-- **Penpot (41 stories):** Provides individual screen entry points based on the Approved Dark designs. These stories load the same HTML, CSS, and JavaScript mock used by the full demo inside an Angular component. Isolated stories do not read or overwrite the full demo's persisted state, and reset when reopened.
+- **Demo (6 stories)** The full application and the standalone presentation persist changes in the browser's localStorage. The other five stories provide isolated entry points for sign-in, conversations, plan changes, presentation feedback and task creation.
+- **Product / Workflow (5 stories)** Builds the workspace dashboard, project portfolio, task creation and task detail Angular components and styles from a [pinned Coglatas revision](https://github.com/Coglatate/Coglatas/tree/393669485fa9c90855882c250579aecb3c927219/frontend/src/app). Navigation and the intermediate project task list are demo-specific. An in-memory HttpBackend handles reads and edits. A typed TaskCreateApi adapter accepts the short demo IDs and shares the same in-memory task list. Switching stories resets the fixture.
+- **Penpot (41 stories)** Provides individual screen entry points based on the Approved Dark designs. These stories load the same HTML, CSS, and JavaScript mock used by the full demo inside an Angular component. Isolated stories do not read or overwrite the full demo's persisted state, and reset when reopened.
 
 Product and Penpot stories use separate data stores. Story counts include alternate entry points and presentation states; they are not counts of distinct product components.
 
@@ -41,6 +43,8 @@ The English descriptions below refer to the corresponding Japanese controls in t
 | Home / Teams / Design | Open the thread with two replies, post a reply, return to the conversation, and preview the attached design file. |
 | Teams / Design / Homepage implementation task | Update the task state and checklist, associate a file from the same project, and inspect the updated parent project board. |
 | Home / Projects / Coglatas Release | Switch between the overview, task list, board, and Gantt view. Drag a card or use its state-change control. |
+| Project / Create task | Enter a title, pick an assignee and set the initial state. Check the preview, create the task, then open the board from the task detail page. The home and calendar shortcuts still use a quick-create dialog. |
+| Product / Workflow / Create a Project Task | Try an empty title or a due date before the start date. Correct the input, submit the task, then open its parent project and find the new task in the list. |
 | Coglatas Release / Open in Project IDE | Select CG-204 in Graph, change its effort from three to four days in Inspector, and save the proposal. On narrow screens, open the details panel to access Inspector. |
 | Semantic Diff / Merge Gate | Validate, approve the review, and merge the proposal. Inspect the new effort in the task detail view. |
 | Feedback / My presentation | Submit a response and inspect the updated response count, average score, and comments. |
@@ -98,6 +102,6 @@ On Linux CI runners, install Chromium with its system dependencies using `npx pl
 - **Static hosting:** Serve the complete `storybook-static/` directory over HTTPS with its directory structure intact. Hosting under a project subdirectory is supported. The GitHub source viewer is not a web host.
 - **Local development:** Run `npm run storybook`. Restart it after modifying the root HTML, CSS, or JavaScript to regenerate the embedded demo.
 - **Offline presentation:** Open `storybook-static/demo.html` directly in a browser. For the portable demo only, the root `index.html` also works, or run `node build.mjs` to generate a single HTML file. The complete Storybook requires HTTP(S) delivery.
-- **Browser tests:** Playwright serves the build directly to Chromium through request interception and fails on unexpected API requests, external requests, WebSocket connections, or page errors. Tests cover desktop and mobile interactions, story navigation, storage isolation, product task editing, read-only access, and English Storybook metadata. Set `CHROMIUM_PATH` to use an installed Chromium executable.
+- **Browser tests:** Playwright serves the build directly to Chromium through request interception and fails on unexpected API requests, external requests, WebSocket connections, or page errors. Tests cover desktop and mobile interactions, story navigation, storage isolation, product task creation, validation and editing, read-only access, and English Storybook metadata. Set `CHROMIUM_PATH` to use an installed Chromium executable.
 
 The pinned upstream source is prepared in `vendor/`. To update it, review the revision and dependencies in `scripts/prepare.mjs`, then rebuild and rerun the browser tests. Upstream source and generated outputs are excluded from Git. Product code remains subject to the [Coglatas license](https://github.com/Coglatate/Coglatas/blob/393669485fa9c90855882c250579aecb3c927219/LICENSE). Eleven icons required by the product components are generated from Lucide SVG assets.

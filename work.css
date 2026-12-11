@@ -109,3 +109,30 @@
   .wk-kpi{padding:12px}
   .wk-kpi strong{font-size:22px}
 }
+
+/* Routed project task creation */
+.page.wk-create{max-width:1160px}
+.wk-create .wk-pad{padding:clamp(16px,2vw,24px);gap:18px}
+.wk-create label{display:block;min-width:0;font-weight:600}
+.wk-create label>.field{font-weight:400;margin-top:7px;min-height:42px}
+.wk-create label>textarea.field{min-height:114px}
+.wk-create .wk-assign,.wk-create .wk-deadline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wk-create .wk-deadline{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wk-create form .actions{padding-top:16px;border-top:1px solid var(--line)}
+.wk-create form .btn{min-height:40px}
+#wk-preview{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:16px;gap:12px}
+#wk-preview h3{font-size:16px}
+@media(max-width:640px){
+  .wk-create .wk-assign{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wk-create .wk-assign label:first-child{grid-column:1/-1}
+  .wk-create .field{font-size:16px}
+  .wk-create form .btn{flex:auto}
+  .wk-create .page-head .actions{display:none}
+  .wk-create .wk-pad{gap:14px}
+  .wk-create label>textarea.field{min-height:88px}
+  .wk-create .wk-deadline{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}
+  .wk-create .wk-deadline input{padding-inline:5px}
+}
+@media(max-width:379px){
+  .wk-create .wk-deadline{grid-template-columns:minmax(0,1fr)}
+}

@@ -22,6 +22,10 @@ export const Projects: Story = {
   name: 'Project Portfolio',
   decorators: entry('projects')
 };
+export const CreateTask: Story = {
+  name: 'Create a Project Task',
+  decorators: entry('projects/4/tasks/new')
+};
 export const Task: Story = {
   name: 'Edit and Save CG-204',
   decorators: entry('projects/4/tasks/CG-204')

@@ -4,6 +4,7 @@ import { Component, Injectable, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet, provideRouter } from '@angular/router';
 import { EMPTY } from 'rxjs';
 
+import { AuthSessionFacade } from '../../vendor/src/app/core/auth/auth-session.facade';
 import { I18nService, type TranslationKey } from '../../vendor/src/app/core/i18n/i18n.service';
 import { RealtimeFacade } from '../../vendor/src/app/core/realtime/realtime.facade';
 import { ActiveWorkspaceFacade } from '../../vendor/src/app/core/workspace/active-workspace.facade';
@@ -13,6 +14,8 @@ import { MyTasksFacade } from '../../vendor/src/app/features/projects/my-tasks.f
 import { ProjectCreateFacade } from '../../vendor/src/app/features/projects/project-create.facade';
 import { ProjectsFacade } from '../../vendor/src/app/features/projects/projects.facade';
 import { ProjectsOverviewPageComponent } from '../../vendor/src/app/features/projects/projects-overview-page/projects-overview-page.component';
+import { TaskCreateApi } from '../../vendor/src/app/features/projects/task-create.api';
+import { TaskCreatePageComponent } from '../../vendor/src/app/features/projects/task-create-page/task-create-page.component';
 import { TaskDetailPageComponent } from '../../vendor/src/app/features/projects/task-detail-page/task-detail-page.component';
 import { TaskStatusBadgeComponent } from '../../vendor/src/app/features/projects/task-status-badge/task-status-badge.component';
 import { WorkspaceDashboardPageComponent } from '../../vendor/src/app/features/workspaces/workspace-dashboard-page/workspace-dashboard-page.component';
@@ -36,7 +39,12 @@ class DemoI18n extends I18nService {
   template: `
     <section>
       <a routerLink="/projects">プロジェクト一覧へ</a>
-      <h1>{{ project?.title || 'すべてのタスク' }}</h1>
+      <div class="heading">
+        <h1>{{ project?.title || 'すべてのタスク' }}</h1>
+        @if (project && !readOnly) {
+          <a class="create" [routerLink]="['/projects', project.id, 'tasks', 'new']" data-testid="create-task">タスクを作成</a>
+        }
+      </div>
       @for (task of tasks(); track task.id) {
         <a class="task" [routerLink]="['/projects', task.projectId, 'tasks', task.id]" data-testid="open-task">
           <span>{{ task.id }}</span><strong>{{ task.title }}</strong>
@@ -50,6 +58,10 @@ class DemoI18n extends I18nService {
   styles: `
     section { padding: 1.5rem; }
     a { color: var(--coglatas-color-action-primary); }
+    .heading { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; justify-content:space-between; margin:1rem 0; }
+    .heading h1 { margin:0; }
+    .create { padding:.65rem 1rem; border-radius:.5rem; text-decoration:none; background:var(--coglatas-color-bg-selected); font-weight:700; }
+    .create:hover { text-decoration:underline; }
     .task { display:grid; grid-template-columns: 5rem minmax(0, 1fr) 7rem 7rem 6rem; align-items:center; gap:1rem;
       padding:1rem; border-bottom:1px solid var(--coglatas-color-border-default); color:inherit; text-decoration:none; }
     .task:hover, .task:focus-visible { background:var(--coglatas-color-bg-hover); }
@@ -63,6 +75,7 @@ class DemoI18n extends I18nService {
 })
 class TaskList {
   private readonly data = inject(FixtureBackend);
+  readonly readOnly = this.data.readOnly;
   readonly projectId = inject(ActivatedRoute).snapshot.paramMap.get('projectId');
   readonly project = projects.find(p => p.id === this.projectId);
   readonly tasks = computed(() => this.data.tasks().filter(t => !this.projectId || t.projectId === this.projectId));
@@ -81,7 +94,7 @@ class TaskList {
       </nav>
       <span>{{ readOnly ? 'デモ・閲覧のみ' : 'デモ・一時保存' }}</span>
     </header>
-    <main [class.workspace]="workspaceOpen()">
+    <main [class.padded]="padded()">
       <router-outlet (activate)="onActivate($event)" />
     </main>
   `,
@@ -94,7 +107,7 @@ class TaskList {
     nav a { padding:.5rem .75rem; border-radius:.5rem; color:inherit; text-decoration:none; }
     nav a.active, nav a:hover { color:var(--coglatas-color-action-primary); background:var(--coglatas-color-bg-selected); }
     main { max-width:80rem; margin:auto; }
-    main.workspace { padding:clamp(1rem, 3vw, 1.5rem); }
+    main.padded { padding:clamp(1rem, 3vw, 1.5rem); }
     @media(max-width:640px) { header { padding:.75rem; } nav { order:1; width:100%; } nav a { padding:.5rem; } }
   `
 })
@@ -107,10 +120,10 @@ export class ProductWorkflow {
     inject(ProjectsFacade);
   }
 
-  readonly workspaceOpen = signal(false);
+  readonly padded = signal(false);
 
   onActivate(page: unknown) {
-    this.workspaceOpen.set(page instanceof WorkspaceDashboardPageComponent);
+    this.padded.set(page instanceof WorkspaceDashboardPageComponent || page instanceof TaskCreatePageComponent);
     window.scrollTo(0, 0);
   }
 }
@@ -126,12 +139,17 @@ export function workflowProviders(start: string, readOnly = false) {
       { path: 'workspaces', component: WorkspaceDashboardPageComponent },
       { path: 'workspaces/:workspaceId/projects', redirectTo: 'projects', pathMatch: 'full' },
       { path: 'projects', component: ProjectsOverviewPageComponent },
+      { path: 'projects/:projectId/tasks/new', component: TaskCreatePageComponent },
       { path: 'projects/:projectId/tasks/:taskId', component: TaskDetailPageComponent },
       { path: 'projects/:projectId', component: TaskList },
       { path: 'tasks', component: TaskList }
     ]),
     provideLocationMocks(),
     { provide: FixtureBackend, useFactory: () => new FixtureBackend(readOnly) },
+    { provide: TaskCreateApi, useExisting: FixtureBackend },
+    { provide: AuthSessionFacade, useValue: {
+      session: signal({ isAuthenticated: true, currentTenant: { tenantId: 'demo' }, currentUser: { userId: 'yamada' } })
+    } },
     { provide: HttpClient, useFactory: () => new HttpClient(inject(FixtureBackend)) },
     { provide: I18nService, useClass: DemoI18n },
     { provide: RealtimeFacade, useValue: {
