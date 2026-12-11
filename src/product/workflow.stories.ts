@@ -15,18 +15,18 @@ function entry(path: string, readOnly = false) {
 }
 
 export const Workspaces: Story = {
-  name: 'ワークスペースから始める',
+  name: 'Start from Workspaces',
   decorators: entry('workspaces')
 };
 export const Projects: Story = {
-  name: 'プロジェクト一覧',
+  name: 'Project Portfolio',
   decorators: entry('projects')
 };
 export const Task: Story = {
-  name: 'CG-204 の編集と保存',
+  name: 'Edit and Save CG-204',
   decorators: entry('projects/4/tasks/CG-204')
 };
 export const ReadOnly: Story = {
-  name: 'CG-204 の閲覧権限のみ',
+  name: 'CG-204 Read-only Access',
   decorators: entry('projects/4/tasks/CG-204', true)
 };

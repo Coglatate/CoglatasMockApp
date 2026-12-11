@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { MockAppComponent } from './mock-app.component';
 
 export default {
-  title: 'Demo/操作デモ',
+  title: 'Demo/Interactive Demo',
   id: 'demo',
   component: MockAppComponent,
   parameters: { controls: { disable: true } },
@@ -11,26 +11,26 @@ export default {
 type Story = StoryObj<MockAppComponent>;
 
 export const FullApp: Story = {
-  name: 'ホームから始める',
-  args: { start: 'home', persistent: true, label: 'Coglatas 通しデモ' },
+  name: 'Start from Home',
+  args: { start: 'home', persistent: true, label: 'Coglatas Full Demo' },
 };
 
 export const SignIn: Story = {
-  name: 'サインインから始める',
-  args: { start: 'login', label: 'デモアカウントでサインイン' },
+  name: 'Start from Sign-in',
+  args: { start: 'login', label: 'Sign in with a Demo Account' },
 };
 
 export const Conversation: Story = {
-  name: '会話からタスクへ',
-  args: { start: 'team/design', label: 'デザインの確認とタスクの更新' },
+  name: 'From Conversation to Task',
+  args: { start: 'team/design', label: 'Review Design and Update Tasks' },
 };
 
 export const Release: Story = {
-  name: '計画の変更とレビュー',
-  args: { start: 'ide/graph/4/CG-204', label: 'CG-204 の工数変更' },
+  name: 'Plan Changes and Review',
+  args: { start: 'ide/graph/4/CG-204', label: 'Update Effort for CG-204' },
 };
 
 export const Feedback: Story = {
-  name: '発表への回答と集計',
-  args: { start: 'aq/feedback/1/answer', label: '発表へのフィードバック' },
+  name: 'Presentation Feedback and Results',
+  args: { start: 'aq/feedback/1/answer', label: 'Presentation Feedback' },
 };

@@ -8,6 +8,12 @@ const browser = await launch();
 const entries = Object.values(JSON.parse(readFileSync(root+'index.json')).entries);
 const screens = entries.filter(entry => /^(penpot-|demo--)/.test(entry.id));
 
+// Storybook navigation and documentation metadata are English; mock UI text stays Japanese.
+for (const entry of entries) {
+  assert.doesNotMatch(entry.title, /[\u3040-\u30ff\u3400-\u9fff]/u, entry.id);
+  assert.doesNotMatch(entry.name, /[\u3040-\u30ff\u3400-\u9fff]/u, entry.id);
+}
+
 async function scenario(label, run, size) {
   const { page, failures, check } = await staticPage(browser, size);
   try {
@@ -34,9 +40,9 @@ try {
     const demo = await activeDemo(page);
     assert.ok(page.url().endsWith('/story/demo--full-app'));
     await exercise(demo);
-    await page.getByText('会話からタスクへ',{exact:true}).click();
+    await page.getByText('From Conversation to Task',{exact:true}).click();
     await page.frameLocator('#storybook-preview-iframe').frameLocator('demo-app iframe').locator('.chat-log').waitFor();
-    await page.getByText('ホームから始める',{exact:true}).click();
+    await page.getByText('Start from Home',{exact:true}).click();
     await page.frameLocator('#storybook-preview-iframe').frameLocator('demo-app iframe').locator('#view .home').waitFor();
   });
   await scenario('Mobile presentation and keyboard drawer', async page=>{
