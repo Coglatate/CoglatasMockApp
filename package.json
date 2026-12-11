@@ -35,7 +35,7 @@
     "@storybook/angular": "11.0.4",
     "@types/node": "26.6.12",
     "lucide-static": "1.87.0",
-    "playwright": "1.60.0",
+    "playwright": "1.66.0",
     "storybook": "11.0.4",
     "typescript": "6.0.3"
   }
