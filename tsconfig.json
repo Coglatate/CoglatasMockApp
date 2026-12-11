@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "paths": { "@lucide/angular": ["./vendor/product-icons.ts"] },
+    "target": "ES2022",
+    "module": "preserve",
+    "outDir": "./out-tsc/storybook",
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "noUncheckedSideEffectImports": false,
+    "types": ["node"],
+    "strict": false,
+    "strictNullChecks": false
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": false
+  },
+  "include": ["src/**/*.stories.ts", ".storybook/preview.ts"]
+}

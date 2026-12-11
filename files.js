@@ -147,7 +147,9 @@
       <b>${icon('send',14)} Coglatas</b><div><strong>チームの知をつなぎ<br>プロジェクトを前へ</strong>
       <span>今すぐ開始</span></div><span class="fh-deco"><i></i><i></i><i></i></span></div>`
     if (f.name==='architecture.png') return '<div class="fh-sheet"><b>Project engineering workflow</b><div class="fh-steps"><span>Typed Source</span> → <span>Compile / Validate</span> → <span>Review / Apply</span></div></div>'
-    return `<div class="fh-sheet"><small>${esc(ref?.name || '')}</small><strong>${esc(f.name.split('.').slice(0,-1).join('.'))}</strong>
+    const dot = f.name.lastIndexOf('.')
+    const title = dot > 0 ? f.name.slice(0, dot) : f.name
+    return `<div class="fh-sheet"><small>${esc(ref?.name || '')}</small><strong>${esc(title)}</strong>
       <div class="fh-lines">${[64,84,51,72].map(n=>'<i style="width:'+n+'%"></i>').join('')}</div></div>`
   }
   const info = f => facts([['ファイル名',esc(f.name)],['種類',type(f)==='FIG'?'Figma デザイン':esc(type(f))],['サイズ',esc(f.size)],

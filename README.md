@@ -1,51 +1,103 @@
 # CoglatasMockApp
 
-Coglatas の画面遷移を試せる、日本語のオフラインデモです。架空の組織と 2026 年 10 月 18 日のデータで始まります。
+An interactive, static demonstration of Coglatas using Angular 22 and Storybook 11. Viewers only need a web browser and a deployed URL. No .NET backend, database, application authentication, or local development server is required. All sample organizations and records are fictional, with a demo date of October 18, 2026.
 
-## 起動
+The repository documentation, Storybook navigation, and development tooling use English. Japanese text is retained in the mock and product UI, including the corresponding test fixtures and assertions.
 
-リポジトリ一式を展開して、ルートの `index.html` を新しい Chrome、Edge、Firefox、Safari などで開きます。ビルド、API キー、ログインは不要です。静的サーバーでの配信にも対応しています。
+## Browser demo
 
-- **検索**　上部の検索欄、または Ctrl + K / ⌘ + K。タスク ID、プロジェクト名、ファイル名、会話の内容で移動できます。
-- **やり直し**　「ヘルプ」→「デモを初期状態に戻す」。設定からも初期化できます。
-- **スマートフォン**　左上のメニューから画面を切り替えます。横に長いボードやガントはスクロールできます。
-- **保存**　変更はブラウザの localStorage に保存します。ファイルを直接開いた場合の保持期間や保存範囲はブラウザの設定に依存します。
+The Storybook landing page opens **Demo / Interactive Demo / Start from Home**. Select the Coglatas brand in the upper-left corner to open the standalone presentation in a new tab.
 
-## デモの進め方
+| Entry point | Relative URL | What to explore |
+| --- | --- | --- |
+| Storybook | `./` | Browse stories, change viewport sizes, and explore the interactive demo. |
+| Standalone presentation | `./demo.html#/home` | Navigate the mock application without the Storybook sidebar. |
+| Product Angular workflow | `./?path=/story/product-workflow--workspaces` | Navigate from a workspace to projects and edit and save a task. |
+| Read-only access | `./?path=/story/product-workflow--read-only` | Inspect the same task with read-only permissions. |
+| Plan changes | `./?path=/story/demo--release` | Change effort, inspect the semantic diff, validate, review, and apply the proposal. |
+| From conversation to task | `./?path=/story/demo--conversation` | Reply to a thread, inspect a task, and associate a file. |
 
-| 入口 | 操作と確認ポイント |
+### Story categories
+
+- **Demo (5 stories):** The full application and the standalone presentation persist changes in the browser's localStorage. The other four stories provide isolated entry points for sign-in, conversations, plan changes, and presentation feedback.
+- **Product / Workflow (4 stories):** Builds the workspace dashboard, project portfolio, and task detail Angular components and styles from a [pinned Coglatas revision](https://github.com/Coglatate/Coglatas/tree/393669485fa9c90855882c250579aecb3c927219/frontend/src/app). Navigation and the intermediate project task list are demo-specific. An in-memory HttpBackend handles requests, and edits are reflected in the list within the same story. Switching stories resets the fixture.
+- **Penpot (41 stories):** Provides individual screen entry points based on the Approved Dark designs. These stories load the same HTML, CSS, and JavaScript mock used by the full demo inside an Angular component. Isolated stories do not read or overwrite the full demo's persisted state, and reset when reopened.
+
+Product and Penpot stories use separate data stores. Story counts include alternate entry points and presentation states; they are not counts of distinct product components.
+
+### Presentation controls
+
+- **Search:** Use the top search bar or Ctrl+K / Cmd+K. Search for task IDs, project names, file names, and conversation text.
+- **Reset:** Open Help and select the option to reset the demo to its initial state. The same reset is available in Settings.
+- **Mobile:** Use the menu in the upper-left corner to navigate. Wide boards and Gantt views can be scrolled horizontally.
+- **Persistence:** Changes are stored in browser localStorage. When opening the HTML directly from disk, storage availability and scope depend on the browser.
+
+## Suggested demo journeys
+
+The English descriptions below refer to the corresponding Japanese controls in the mock UI.
+
+| Starting point | Actions and expected results |
 | --- | --- |
-| ホーム → チーム → デザイン | 「2件の返信」を開いて返信します。会話へ戻り、添付のデザインファイルをプレビューできます。 |
-| チーム → デザイン → トップページのコーディング | タスクの状態やチェック項目を更新し、同じプロジェクトのファイルを関連付けます。親プロジェクトのボードに変更が反映されます。 |
-| ホーム → プロジェクト → Coglatas Release | 概要、タスク、ボード、ガントを切り替えます。ボードではドラッグまたは「状態を変更」が使えます。 |
-| Coglatas Release → ProjectIDE で開く | Graph で CG-204 を選択し、Inspector で 3 日から 4 日への変更案を保存します。幅が狭い場合は「詳細」で Inspector を表示できます。 |
-| Semantic Diff → Merge Gate | 検証、レビュー承認、Merge の順で進めます。反映後にタスク詳細で予定工数を確認できます。 |
-| フィードバック → 自分の発表 | 回答を入力して、件数、平均点、コメントの変化を確認します。 |
-| レポート → 監査・検証センター | イベントを選び、対象の画面や CSV プレビューに移動できます。 |
+| Home / Teams / Design | Open the thread with two replies, post a reply, return to the conversation, and preview the attached design file. |
+| Teams / Design / Homepage implementation task | Update the task state and checklist, associate a file from the same project, and inspect the updated parent project board. |
+| Home / Projects / Coglatas Release | Switch between the overview, task list, board, and Gantt view. Drag a card or use its state-change control. |
+| Coglatas Release / Open in Project IDE | Select CG-204 in Graph, change its effort from three to four days in Inspector, and save the proposal. On narrow screens, open the details panel to access Inspector. |
+| Semantic Diff / Merge Gate | Validate, approve the review, and merge the proposal. Inspect the new effort in the task detail view. |
+| Feedback / My presentation | Submit a response and inspect the updated response count, average score, and comments. |
+| Reports / Audit and Verification Center | Select an event and navigate to its associated screen or CSV preview. |
 
-## デモの範囲
+## Scope and limitations
 
-- 本番の認証や通信は行いません。招待、会議、ファイル転送、承認、検証、実行は画面上でのシミュレーションです。ファイルはメタデータと簡易プレビューのみを扱います。
-- プロジェクトの集計にはデモ対象外のタスクを含みます。操作可能なサンプルの状態変更分を集計に反映します。ワークスペースとロールは表示用で、アクセス制御は実装していません。
-- ProjectIDE では各プロジェクトの工数変更案を一度に 1 件扱います。代表タスク最大 2 件の実行順を表示できます。承認は同じ端末で模擬します。
-- 入力には架空のデータを使ってください。ブラウザ間の同期はありません。
+- No production authentication or network communication is performed by the mock application. Invitations, meetings, transfers, approvals, validation, and execution are UI simulations. Files contain sample metadata and simplified previews.
+- Project summaries include tasks outside the interactive fixture subset. Changes to the interactive tasks update the displayed summaries. Workspace and role labels in the portable mock do not implement access control.
+- Project IDE supports one effort-change proposal per project at a time and displays an execution order for up to two representative tasks. Approvals are simulated on the same device.
+- Use fictional input only. There is no synchronization between browsers or devices. The public demo is not a production service.
 
-## 画面の参照元
+## Design and implementation sources
 
-添付の CoglatasUI の Approved Dark を優先し、G04、W09、PV13、TK03、IDE18–22、VC10–12、チーム・DM、FHV05–10、AD08 などをもとに、HTML、CSS、JavaScript で構成しました。ホームのカバー写真は添付内の WebP 素材です。全フレームの複製や本番の機能一覧ではありません。
+The portable mock prioritizes the supplied CoglatasUI Approved Dark Penpot designs, including G04, W09, PV13, TK03, IDE18-22, VC10-12, team and direct messaging, FHV05-10, and AD08. Home cover images use the supplied WebP asset. This is not a reproduction of every Penpot frame or an exhaustive list of implemented product features.
 
-[Coglatas の Angular ルート](https://github.com/Coglatate/Coglatas/blob/main/frontend/src/app/app.routes.ts)、[プロジェクト](https://github.com/Coglatate/Coglatas/tree/main/frontend/src/app/features/projects)、[メッセージング](https://github.com/Coglatate/Coglatas/tree/main/frontend/src/app/features/messaging)、[発表フィードバック](https://github.com/Coglatate/Coglatas/blob/main/frontend/src/app/features/aq/aq-feedback.ts) を参照し、階層、表示の切り替えや操作をデモ向けに再構成しています。アイコンは Lucide 1.8.0 の一部を使用しています。[利用条件](assets/LUCIDE-LICENSE.txt)
+The [Coglatas Angular routes](https://github.com/Coglatate/Coglatas/blob/main/frontend/src/app/app.routes.ts), [project features](https://github.com/Coglatate/Coglatas/tree/main/frontend/src/app/features/projects), [messaging features](https://github.com/Coglatate/Coglatas/tree/main/frontend/src/app/features/messaging), and [presentation feedback](https://github.com/Coglatate/Coglatas/blob/main/frontend/src/app/features/aq/aq-feedback.ts) provide references for hierarchy, navigation, and interactions. The portable mock uses a subset of Lucide icons; see the [license](assets/LUCIDE-LICENSE.txt).
 
-## 開発とテスト
+## GitHub Pages deployment
 
-画面の追加は `C.pages` に描画関数、`C.action` にクリック時の処理を登録します。共通の状態と初期データは `core.js` と `data.js` にあります。ハッシュルーティングを採用し、例えば `index.html#/projects/4/tasks/CG-204` を直接開けます。
+This repository includes a [GitHub Actions workflow](.github/workflows/storybook.yml) that builds, tests, and deploys the static site.
 
-Node.js 22 以降で次のコマンドを実行できます。npm パッケージのインストールは不要です。
+### One-time repository setup
+
+1. Open [Settings > Pages](https://github.com/Coglatate/CoglatasMockApp/settings/pages).
+2. Under **Build and deployment**, select **GitHub Actions** as the source.
+3. Ensure the workflow is present on the default branch, `main`. Restrict the `github-pages` deployment environment to the default branch where appropriate.
+4. Push or merge changes into `main`, or manually run **Static Storybook** from the Actions tab using `main`.
+5. Confirm that the verification and deployment jobs succeed. The deployment environment reports the actual published URL.
+
+With the default GitHub Pages domain and project path, the expected URLs after successful deployment are:
+
+- Storybook: https://coglatate.github.io/CoglatasMockApp/
+- Standalone presentation: https://coglatate.github.io/CoglatasMockApp/demo.html#/home
+
+Pull requests run the complete verification suite but do not upload a Pages artifact or deploy the site. Only a successful push or manual workflow run on `main` can publish the verified `storybook-static/` output. No `gh-pages` branch, custom secrets, or server infrastructure is required.
+
+The default Pages site for this public repository is publicly accessible. Do not publish confidential designs, production records, credentials, or other restricted material. Browser storage is local to each viewer and is not a security boundary.
+
+## Build and verification
+
+Development requires Git, Node.js 24.15 or later in the 24.x series, and npm. The first build fetches the pinned Coglatas source revision. The deployed application does not require access to GitHub APIs or Coglatas APIs at runtime.
 
 ```sh
-node tests/smoke.mjs
-node build.mjs
-node tests/smoke.mjs CoglatasMockApp.html
+npm ci
+npm test
+npm run build-storybook
+node tests/smoke.mjs storybook-static/demo.html
+npx playwright install chromium
+npm run test:browser
 ```
 
-`build.mjs` は画像、スタイル、スクリプト、アイコンの利用条件を埋め込んだ単一 HTML を生成します。テストは Node の模擬 DOM 上で、リンク先の生成、操作による状態変化、入力値の扱い、レビューの条件、保存を検査します。ブラウザのレイアウトや実際のドラッグ操作は別途確認する必要があります。
+On Linux CI runners, install Chromium with its system dependencies using `npx playwright install --with-deps chromium`.
+
+- **Static hosting:** Serve the complete `storybook-static/` directory over HTTPS with its directory structure intact. Hosting under a project subdirectory is supported. The GitHub source viewer is not a web host.
+- **Local development:** Run `npm run storybook`. Restart it after modifying the root HTML, CSS, or JavaScript to regenerate the embedded demo.
+- **Offline presentation:** Open `storybook-static/demo.html` directly in a browser. For the portable demo only, the root `index.html` also works, or run `node build.mjs` to generate a single HTML file. The complete Storybook requires HTTP(S) delivery.
+- **Browser tests:** Playwright serves the build directly to Chromium through request interception and fails on unexpected API requests, external requests, WebSocket connections, or page errors. Tests cover desktop and mobile interactions, story navigation, storage isolation, product task editing, read-only access, and English Storybook metadata. Set `CHROMIUM_PATH` to use an installed Chromium executable.
+
+The pinned upstream source is prepared in `vendor/`. To update it, review the revision and dependencies in `scripts/prepare.mjs`, then rebuild and rerun the browser tests. Upstream source and generated outputs are excluded from Git. Product code remains subject to the [Coglatas license](https://github.com/Coglatate/Coglatas/blob/393669485fa9c90855882c250579aecb3c927219/LICENSE). Eleven icons required by the product components are generated from Lucide SVG assets.

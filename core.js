@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const key = 'coglatas.mock.1';
+  // Screen stories always start clean and never touch the full demo's data.
+  const fixture = location.search === '?fixture=1';
   const $ = id => document.getElementById(id);
   const actions = new Map();
   const dialog = $('dialog');
@@ -25,6 +27,7 @@
     toastTimer=setTimeout(()=>$('toast').classList.remove('on'),2500);
   }
   function save() {
+    if (fixture) return;
     try { localStorage.setItem(key, JSON.stringify(C.state)); }
     catch { toast('保存領域を利用できないため、変更はこの画面でのみ有効です。'); }
   }
@@ -81,15 +84,15 @@
         <a href="#/aq/feedback">${icon('message-circle-more',17)}フィードバック</a>
       </div>`;
     $('bar').innerHTML=`
-      <button class="icon-btn burger" aria-label="メニュー" data-action="drawer">${icon('menu',22)}</button>
-      <a class="mobile-brand" href="#/home"><img width="25" src="assets/mark.svg" alt="Coglatas"></a>
+      <button class="icon-btn burger" aria-expanded="false" aria-controls="rail" aria-label="メニュー" data-action="drawer">${icon('menu',22)}</button>
+      <a class="mobile-brand" href="#/home"><img width="25" src="assets/mark.svg" alt="">Coglatas</a>
       <button class="btn project-select" data-action="pick">${icon('briefcase-business')}<span>${esc(p?.short||'すべてのプロジェクト')}</span>${icon('chevron-down',14)}</button>
       <button class="search-btn" data-action="search" aria-label="検索">${icon('search',18)}<span>プロジェクト・タスク・ファイル・メッセージを検索…</span>
       <kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
       <span class="spacer"></span>
       <a href="#/notifications" class="icon-btn bell" aria-label="通知 ${count}件">${icon('bell',19)}${count?`<b>${count}</b>`:''}</a>
       <button data-action="help" class="icon-btn barHelp" aria-label="ヘルプ">${icon('circle-help',18)}</button>
-      <a class="row profile" href="#/account">${avatar(name,31)}<span>${esc(name)}<small>株式会社サンプル</small></span></a>`;
+      <a class="row profile" href="#/account" aria-label="${esc(name)}のアカウント">${avatar(name,30)}<span>${esc(name)}<small>株式会社サンプル</small></span></a>`;
   }
   function render() {
     const path=location.hash.replace(/^#\/?/,'') || 'home';
@@ -152,7 +155,12 @@
     update();
   }
   action('close',closeModal);
-  action('drawer',()=>document.body.classList.toggle('drawer'));
+  function drawer(open) {
+    document.body.classList.toggle('drawer',open);
+    document.querySelector('.burger')?.setAttribute('aria-expanded', String(open));
+    document.querySelector(open ? '#rail .brand' : '.burger')?.focus();
+  }
+  action('drawer',()=>drawer(!document.body.classList.contains('drawer')));
   action('search',search);
   action('pick',()=>modal('プロジェクトを切り替え',linkList([menu[1],...C.state.projects.map(p=>['projects/'+p.id,p.name,'folder',p.group])])));
   action('new',()=>modal('新規作成',actionItem('new-project','プロジェクト','briefcase')+
@@ -160,7 +168,7 @@
     linkList([more[0],menu[3]])));
   action('dm-start',()=>C.startDM());
   action('help',()=>modal('Coglatas デモガイド',`
-    <p class="muted">2026年10月18日のサンプルです。変更はこのブラウザ内に保存され、外部への送信は行いません。</p>
+    <p class="muted">2026年10月18日のサンプルです。${fixture?'この画面を開き直すと変更がリセットされます。':'変更はこのブラウザ内に保存されます。'}外部への送信は行いません。</p>
     ${linkList([
       ['projects/1','プロジェクトの進捗を確認','briefcase','概要 → ボード → タスクの状態を更新'],
       ['team/design','会話から作業へ','message-circle','スレッドを開く → 添付ファイル・タスクを確認'],
@@ -174,7 +182,7 @@
     <div class="actions"><button class="btn" data-action="close">キャンセル</button>
     <button class="btn primary" data-action="confirm-reset">初期状態に戻す</button></div>`));
   action('confirm-reset',()=>{
-    try{localStorage.removeItem(key);}catch{}
+    try{if (!fixture) localStorage.removeItem(key);}catch{}
     location.replace('#/home');
     location.reload();
   });
@@ -202,7 +210,7 @@
       e.preventDefault();
       if(!dialog.open) search();
     }
-    if(e.key==='Escape')document.body.classList.remove('drawer');
+    if(e.key==='Escape' && !dialog.open && document.body.classList.contains('drawer'))drawer(false);
     if(e.target.closest('#hits a') && ['ArrowDown','ArrowUp'].includes(e.key)) {
       e.preventDefault();
       (e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||$('find'))?.focus();
@@ -215,7 +223,7 @@
     meter:(v,color='var(--blue)')=>`<span class="meter"><span style="width:${Math.max(0,Math.min(v,100))}%;background:${color}"></span></span>`,
     empty:msg=>`<div class="empty">${esc(msg)}</div>`,
     boot() {
-      try{C.state=JSON.parse(localStorage.getItem(key));}catch{}
+      try{if (!fixture) C.state=JSON.parse(localStorage.getItem(key));}catch{}
       if(!C.state?.projects)C.state=C.seed();
       window.addEventListener('hashchange',render);
       render();
